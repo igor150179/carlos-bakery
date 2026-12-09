@@ -1,17 +1,27 @@
+import { getPathname, routing } from "@/i18n/routing";
 import { SITE_CONFIG } from "@/lib/constants";
+import { localizedUrl } from "@/lib/seo";
+import {
+  bakerySchemaId,
+  getSiteUrl,
+  organizationSchemaId,
+  websiteSchemaId,
+} from "@/lib/site";
 
 import { JsonLd } from "./JsonLd";
 
 export function OrganizationJsonLd() {
+  const base = getSiteUrl();
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "Organization",
+        "@id": organizationSchemaId(base),
         name: "Carlo's Bakery Brasil",
         alternateName: "Cake Boss Brasil",
-        url: SITE_CONFIG.url,
-        logo: `${SITE_CONFIG.url}/logo.png`,
+        url: base,
+        logo: `${base}/logo.png`,
         description:
           "A única Carlo's Bakery fora dos Estados Unidos. Confeitaria italiana de Buddy Valastro em São Paulo desde 2016.",
         foundingDate: "2016-12-07",
@@ -45,19 +55,40 @@ export function OrganizationJsonLd() {
   );
 }
 
+export function WebSiteJsonLd() {
+  const base = getSiteUrl();
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": websiteSchemaId(base),
+        url: base,
+        name: SITE_CONFIG.name,
+        description: SITE_CONFIG.description,
+        publisher: { "@id": organizationSchemaId(base) },
+        inLanguage: ["pt-BR", "en-US", "it-IT"],
+      }}
+    />
+  );
+}
+
 export function BakeryJsonLd() {
+  const base = getSiteUrl();
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "Bakery",
+        "@id": bakerySchemaId(base),
         name: "Carlo's Bakery Brasil",
-        image: `${SITE_CONFIG.url}${SITE_CONFIG.ogImage}`,
-        url: SITE_CONFIG.url,
+        image: `${base}${SITE_CONFIG.ogImage}`,
+        url: base,
         priceRange: "$$",
         servesCuisine: ["Italian", "American"],
         acceptsReservations: false,
-        hasMenu: `${SITE_CONFIG.url}/pt/cardapio`,
+        hasMenu: localizedUrl("pt", "menu"),
+        parentOrganization: { "@id": organizationSchemaId(base) },
       }}
     />
   );
@@ -72,8 +103,11 @@ export function BreadcrumbJsonLd({
   currentName: string;
   currentPath: string;
 }) {
-  const homeUrl = `${SITE_CONFIG.url}/${locale}`;
-  const currentUrl = `${homeUrl}${currentPath}`;
+  const homeUrl = localizedUrl(locale, "home");
+  const currentUrl = `${getSiteUrl()}${getPathname({
+    locale,
+    href: currentPath as keyof typeof routing.pathnames,
+  })}`;
 
   return (
     <JsonLd
