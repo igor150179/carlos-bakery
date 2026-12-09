@@ -9,17 +9,18 @@ import { Header } from "@/components/layout/Header";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { FloatingWhatsApp } from "@/components/shared/FloatingWhatsApp";
 import { Analytics } from "@/components/seo/Analytics";
-import { OrganizationJsonLd } from "@/components/seo/StructuredData";
+import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/StructuredData";
 import { routing } from "@/i18n/routing";
 import { SITE_CONFIG } from "@/lib/constants";
 import { fontVariables } from "@/lib/fonts";
+import { getSiteUrl, siteRobots, siteVerification } from "@/lib/site";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.url),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: SITE_CONFIG.name,
     template: `%s | ${SITE_CONFIG.name}`,
@@ -28,22 +29,20 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: SITE_CONFIG.url,
+    url: getSiteUrl(),
     siteName: SITE_CONFIG.name,
     title: SITE_CONFIG.name,
     description: SITE_CONFIG.description,
-    images: [{ url: `${SITE_CONFIG.url}${SITE_CONFIG.ogImage}` }],
+    images: [{ url: `${getSiteUrl()}${SITE_CONFIG.ogImage}` }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_CONFIG.name,
     description: SITE_CONFIG.description,
-    images: [`${SITE_CONFIG.url}${SITE_CONFIG.ogImage}`],
+    images: [`${getSiteUrl()}${SITE_CONFIG.ogImage}`],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: siteRobots(),
+  verification: siteVerification(),
   icons: {
     icon: [
       { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
@@ -81,6 +80,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     >
       <body className="flex min-h-full flex-col bg-cream-50 font-sans text-espresso-900">
         <OrganizationJsonLd />
+        <WebSiteJsonLd />
         <Analytics />
         <NextIntlClientProvider messages={messages}>
           <Header />

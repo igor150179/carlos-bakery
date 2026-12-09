@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BreadcrumbJsonLd } from "@/components/seo/StructuredData";
 import { StoresPageContent } from "@/components/stores/StoresPageContent";
 import { STORES, type Store } from "@/data/stores";
-import { routing } from "@/i18n/routing";
+import { getPathname, routing } from "@/i18n/routing";
 import { buildPageMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site";
 
 import "./leaflet.css";
 
@@ -31,13 +32,20 @@ export default async function StoresPage({ params }: Props) {
   return (
     <>
       <BreadcrumbJsonLd locale={locale} currentName={t("title")} currentPath="/lojas" />
-      <StoresSchema stores={STORES} />
+      <StoresSchema locale={locale} stores={STORES} />
       <StoresPageContent />
     </>
   );
 }
 
-function StoresSchema({ stores }: { stores: Store[] }) {
+function StoresSchema({
+  locale,
+  stores,
+}: {
+  locale: string;
+  stores: Store[];
+}) {
+  const storesPageUrl = `${getSiteUrl()}${getPathname({ locale, href: "/lojas" })}`;
   const jsonLd = stores.map((store) => ({
     "@context": "https://schema.org",
     "@type": "Bakery",
@@ -45,7 +53,7 @@ function StoresSchema({ stores }: { stores: Store[] }) {
     image: store.image,
     telephone: store.phone,
     priceRange: "$$",
-    url: "https://carlosbakery.com.br/lojas",
+    url: storesPageUrl,
     address: {
       "@type": "PostalAddress",
       streetAddress: store.address,
